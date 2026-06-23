@@ -38,7 +38,7 @@ if ((! empty($_POST)) && (check_admin_referer('options', 'open_currency_converte
 
 	// Update the options array from the form fields.
 
-	if ($fetch_options) {$options['id'] = $_POST['occ_app_id'];}
+	if ($fetch_options) {$options['id'] = sanitize_text_field($_POST['occ_app_id']);}
 
 	if (isset($_POST['occ_from'])) {$options['from'] = sanitize_text_field($_POST['occ_from']);}
 	if (isset($_POST['occ_to'])) {$options['to'] = sanitize_text_field($_POST['occ_to']);}
@@ -77,7 +77,7 @@ if (! isset($options['id']) or $options['id'] == '') {
 
 ?>
 
-<form method="post" action="<?php echo get_bloginfo('wpurl') . '/wp-admin/options-general.php?page=options' ?>">
+<form method="post" action="<?php echo esc_url(get_bloginfo('wpurl') . '/wp-admin/options-general.php?page=options'); ?>">
 
 <table class="form-table">
 
@@ -93,9 +93,9 @@ if (! isset($options['id']) or $options['id'] == '') {
 <?php
 if (is_array($rates_array) && is_array($codes_array)) {
 	foreach ($rates_array as $cc => $exchange_rate) {
-		echo '<option value="' . $cc . '"';
+		echo '<option value="' . esc_attr($cc) . '"';
 		if (isset($options['from']) && $options['from'] == $cc) {echo " selected='selected'";}
-		echo '>' . $cc . ' - ' . $codes_array[$cc] . '</option>';
+		echo '>' . esc_html($cc) . ' - ' . esc_html($codes_array[$cc]) . '</option>';
 		next($rates_array);
 	}
 }
@@ -109,7 +109,7 @@ if (is_array($rates_array) && is_array($codes_array)) {
 <?php
 if (is_array($rates_array) && is_array($codes_array)) {
 	foreach ($rates_array as $cc => $exchange_rate) {
-		echo '<option value="' . esc_html($cc) . '"';
+		echo '<option value="' . esc_attr($cc) . '"';
 		if (isset($options['to']) && $options['to'] == $cc) {echo " selected='selected'";}
 		echo '>' . esc_html($cc) . ' - ' . esc_html($codes_array[$cc]) . '</option>';
 		next($rates_array);

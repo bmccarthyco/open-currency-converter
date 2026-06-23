@@ -22,7 +22,7 @@ if ( ( !empty( $_POST ) ) && ( check_admin_referer( 'rates' , 'open_currency_con
 	$from = sanitize_text_field( $_POST[ 'occ_from' ] );
 	$to = sanitize_text_field( $_POST[ 'occ_to' ] );
 	$number = sanitize_text_field( $_POST[ 'occ_number' ] );
-    $result = $from . ' ' . $number . ' = ' . $to . ' ' . occ_perform_conversion( $number, $from, $to, '2' );
+    $result = esc_html( $from . ' ' . $number . ' = ' . $to . ' ' . occ_perform_conversion( $number, $from, $to, '2' ) );
 } else {
     $result = false;
 }
@@ -35,14 +35,14 @@ if ( ( !empty( $_POST ) ) && ( check_admin_referer( 'rates' , 'open_currency_con
 
 <p><?php _e( 'Below are the current exchange rates. All rates are in relation to USD. Alternatively use the following form to perform a quick conversion.', 'artiss-currency-converter' );?></p>
 
-<p><form method="post" action="<?php echo get_bloginfo( 'wpurl' ) . '/wp-admin/tools.php?page=rates' ?>">
+<p><form method="post" action="<?php echo esc_url( get_bloginfo( 'wpurl' ) . '/wp-admin/tools.php?page=rates' ); ?>">
 
 <?php _e( 'Amount', 'artiss-currency-converter' );?>&nbsp;<input type="text" size="8" name="occ_number" value=""/>
 
 <?php _e( 'From', 'artiss-currency-converter' );?>&nbsp;<select name="occ_from">
 <?php
 foreach( $rates_array as $cc => $exchange_rate ){
-    echo '<option value="' . esc_html( $cc ). '"';
+    echo '<option value="' . esc_attr( $cc ). '"';
     if ( isset( $options[ 'from' ] ) && $cc === $options[ 'from' ] ) { echo " selected='selected'"; }
     echo '>' . esc_html( $cc ) . '</option>';
     next( $rates_array );
@@ -53,7 +53,7 @@ foreach( $rates_array as $cc => $exchange_rate ){
 <?php _e( 'To', 'artiss-currency-converter' );?>&nbsp;<select name="occ_to">
 <?php
 foreach( $rates_array as $cc => $exchange_rate ){
-    echo '<option value="' . esc_html( $cc ) . '"';
+    echo '<option value="' . esc_attr( $cc ) . '"';
     if ( isset( $options[ 'to' ] ) && $options[ 'to' ] === $cc ) { echo " selected='selected'"; }
     echo '>' . esc_html( $cc ) . '</option>';
     next( $rates_array );
@@ -84,11 +84,11 @@ foreach ( $rates_array as $cc => $exchange_rate ) {
     $flag_name = __( 'Flag', 'artiss-currency-converter' );
     if ( '' !== $codes_array[ $cc ] ) { $flag_name = sprintf( __( 'Flag for %s', 'artiss-currency-converter' ), $codes_array[ $cc ] ); }
 
-    echo '<img src="' . $flag_dir . $flag_file . '" alt="' . $flag_name . '" title="' . $flag_name . '" width="16px" height="11px">';
+    echo '<img src="' . esc_url( $flag_dir . $flag_file ) . '" alt="' . esc_attr( $flag_name ) . '" title="' . esc_attr( $flag_name ) . '" width="16px" height="11px">';
 
     // Now output the rest of the currency information
 
-    echo '</td><td width="100px">' . $cc . '</td><td width="300px">' . $codes_array[ $cc ] . '</td><td>' . $exchange_rate . '</td>';
+    echo '</td><td width="100px">' . esc_html( $cc ) . '</td><td width="300px">' . esc_html( $codes_array[ $cc ] ) . '</td><td>' . esc_html( $exchange_rate ) . '</td>';
     next ( $rates_array );
     echo "</tr>\n";
 }

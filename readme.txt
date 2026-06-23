@@ -4,7 +4,7 @@ Tags: cash, conversion, convert, currency, money
 Requires at least: 4.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -154,6 +154,9 @@ Voila! It's ready to go.
 2. The exchange rate screen (length truncated)
 
 == Changelog ==
+
+= 1.5.1 =
+* Security: Hardened shortcode input validation and output escaping for conversion templates.
 
 = 1.5.0 =
 * Enhancement: Added thousands_separator parameter to shortcode and options screen. Thanks to [samlaflam](https://wordpress.org/support/users/samlaflam/) for the [suggestion](https://wordpress.org/support/topic/remove-or-change-thousands-indicator-2/).

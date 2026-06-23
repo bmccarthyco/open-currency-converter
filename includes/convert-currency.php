@@ -55,10 +55,10 @@ function occ_convert_currency($number = '', $from = '', $to = '', $dp = '', $tem
 			if ($suppress_errors) {
 				return;
 			} else {
-				return '<span style="font-weight: bold; color: #f00;">' . __('Open Currency Converter Error: ', 'artiss-currency-converter') . substr($result, 1) . '</span>';
+				return '<span style="font-weight: bold; color: #f00;">' . esc_html__('Open Currency Converter Error: ', 'artiss-currency-converter') . esc_html(substr($result, 1)) . '</span>';
 			}
 		} else {
-			return str_replace($tag, $result, $template);
+			return wp_kses_post(str_replace($tag, esc_html($result), $template));
 		}
 	}
 }
@@ -88,6 +88,10 @@ function occ_perform_conversion($number = '', $from = '', $to = '', $dp = '', $t
 		$number = str_replace(',', '', $number);
 	}
 
+	if (! is_numeric($number)) {
+		return '#' . __('Invalid number supplied for conversion', 'artiss-currency-converter');
+	}
+
 	// If any of the details are missing, get them from the default options that are set.
 
 	if ('' === $from) {
@@ -110,44 +114,76 @@ function occ_perform_conversion($number = '', $from = '', $to = '', $dp = '', $t
 	if ('' === $thousands_separator) {
 		$thousands_separator = $options['thousands_separator'];
 	}
+	$thousands_separator = occ_sanitize_thousands_separator($thousands_separator);
+	$from_code = occ_sanitize_currency_code($from);
+	$to_code = occ_sanitize_currency_code($to);
 
 	// Get exchange rates from array.
 
 	$rates_array = occ_get_rates($options['rates_cache']);
 
-	if (false !== $rates_array) {
+	if (is_array($rates_array)) {
 
-		$from = $rates_array[strtoupper($from)];
-		$to = $rates_array[strtoupper($to)];
-
-		if (('' === $from) || ('' === $to)) {
+		if (! isset($rates_array[$from_code]) || ! isset($rates_array[$to_code])) {
 
 			$error = '#' . __('Could not fetch one of the required exchange rates', 'artiss-currency-converter');
 
 		} else {
 
-			// If the DP parameter is to match then calculcate the number of decimal places that the passed value is.
+			$from = $rates_array[$from_code];
+			$to = $rates_array[$to_code];
 
-			if (! is_numeric($dp)) {
-				$decimal_pos = strpos($number, '.');
-				if (! $decimal_pos) {
-					$dp = 0;
+			if (('' === $from) || ('' === $to)) {
+
+				$error = '#' . __('Could not fetch one of the required exchange rates', 'artiss-currency-converter');
+
+			} else {
+
+				// If the DP parameter is to match then calculcate the number of decimal places that the passed value is.
+
+				if ('match' === $dp || ! is_numeric($dp)) {
+					$decimal_pos = strpos($number, '.');
+					if (! $decimal_pos) {
+						$dp = 0;
+					} else {
+						$dp = strlen($number) - ($decimal_pos + 1);
+					}
 				} else {
-					$dp = strlen($number) - ($decimal_pos + 1);
+					$dp = min(absint($dp), 10);
 				}
+
+				// Perform the conversion.
+
+				$result = number_format(round($number * ($to * (1 / $from)), $dp), $dp, '.', $thousands_separator);
 			}
-
-			// Perform the conversion.
-
-			$result = number_format(round($number * ($to * (1 / $from)), $dp), $dp, '.', $thousands_separator);
 		}
 	} else {
 
-		$error = $rates_array;
+		$error = is_string($rates_array) ? $rates_array : '#' . __('Could not fetch exchange rate information', 'artiss-currency-converter');
 	}
 
 	if ('' !== $error) {
 		$result = $error;
 	}
 	return $result;
+}
+
+/**
+ * Sanitize a currency code for rate lookup.
+ *
+ * @param string $code Currency code.
+ * @return string Sanitized currency code.
+ */
+function occ_sanitize_currency_code($code) {
+	return strtoupper(preg_replace('/[^A-Za-z]/', '', $code));
+}
+
+/**
+ * Sanitize thousands separator for number_format().
+ *
+ * @param string $separator Thousands separator.
+ * @return string Sanitized thousands separator.
+ */
+function occ_sanitize_thousands_separator($separator) {
+	return in_array($separator, [',', '.'], true) ? $separator : '';
 }
